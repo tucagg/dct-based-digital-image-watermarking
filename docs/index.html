@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Browser-based block-DCT image watermarking and robustness laboratory.">
+  <title>IZLAB · DCT Watermarking</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to experiment</a>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="IZLAB home">
+      <span class="brand__mark">IZ</span>
+      <span><strong>IZLAB</strong><small>Watermark robustness lab</small></span>
+    </a>
+    <div class="topbar__meta">
+      <span class="privacy-dot"></span>
+      Local processing
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero__copy">
+        <p class="eyebrow">Frequency-domain image watermarking</p>
+        <h1>Hide a watermark.<br><span>Test what survives.</span></h1>
+        <p class="hero__lead">Embed one binary sample in every 8×8 DCT block, apply controlled attacks, and compare the recovered mark with MSE, PSNR, and BER.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="#workspace">Start experiment</a>
+          <a class="button button--ghost" href="#method">View method</a>
+        </div>
+      </div>
+      <div class="hero__visual" aria-hidden="true">
+        <div class="frequency-grid"></div>
+        <div class="watermark-card"><span>IZ</span><small>8×8 DCT</small></div>
+        <div class="signal signal--a"></div>
+        <div class="signal signal--b"></div>
+      </div>
+    </section>
+
+    <section id="method" class="method shell" aria-label="Method overview">
+      <article><span>01</span><strong>Embed</strong><p>Modify coefficient (3,2) by ± strength in each complete DCT block.</p></article>
+      <article><span>02</span><strong>Attack</strong><p>Apply JPEG, noise, filtering, or subsampling without a server.</p></article>
+      <article><span>03</span><strong>Extract</strong><p>Compare coefficients with the original cover using non-blind extraction.</p></article>
+      <article><span>04</span><strong>Measure</strong><p>Report image quality and watermark recovery with MSE, PSNR, and BER.</p></article>
+    </section>
+
+    <section id="workspace" class="workspace shell">
+      <div class="workspace__heading">
+        <div>
+          <p class="eyebrow">Interactive experiment</p>
+          <h2>Block-DCT workspace</h2>
+        </div>
+        <div class="status-pill" id="statusPill"><span></span> Sample images ready</div>
+      </div>
+
+      <nav class="steps" aria-label="Experiment steps">
+        <button class="step is-active" data-step="1"><span>1</span><b>Inputs</b><small>Choose images</small></button>
+        <button class="step" data-step="2"><span>2</span><b>Embedding</b><small>Hide the mark</small></button>
+        <button class="step" data-step="3"><span>3</span><b>Attacks</b><small>Test recovery</small></button>
+      </nav>
+
+      <div class="panel is-active" data-panel="1">
+        <div class="panel__intro">
+          <div><p class="section-label">Step 01</p><h3>Choose two images</h3></div>
+          <p>Use the generated samples or upload your own cover and watermark. Large images are scaled to 512 px for responsive browser processing.</p>
+        </div>
+        <div class="upload-grid">
+          <article class="image-card">
+            <div class="image-card__top"><div><small>HOST IMAGE</small><h4>Cover</h4></div><label class="file-button">Replace<input id="coverInput" type="file" accept="image/png,image/jpeg,image/bmp"></label></div>
+            <div class="canvas-frame"><canvas id="coverCanvas" aria-label="Cover image preview"></canvas></div>
+            <p class="image-meta" id="coverMeta">Generated sample</p>
+          </article>
+          <article class="image-card">
+            <div class="image-card__top"><div><small>HIDDEN SIGNAL</small><h4>Watermark</h4></div><label class="file-button">Replace<input id="watermarkInput" type="file" accept="image/png,image/jpeg,image/bmp"></label></div>
+            <div class="canvas-frame canvas-frame--mark"><canvas id="watermarkCanvas" aria-label="Watermark image preview"></canvas></div>
+            <p class="image-meta" id="watermarkMeta">Generated IZ mark · binary</p>
+          </article>
+        </div>
+        <div class="capacity-strip" id="capacityStrip"></div>
+        <div class="panel__actions"><span></span><button class="button button--primary" id="toEmbed">Continue to embedding</button></div>
+      </div>
+
+      <div class="panel" data-panel="2" hidden>
+        <div class="panel__intro">
+          <div><p class="section-label">Step 02</p><h3>Embed in the frequency domain</h3></div>
+          <p>One resized watermark bit controls the sign of a fixed change to coefficient (3,2) in every complete 8×8 block.</p>
+        </div>
+        <div class="control-card">
+          <div><label for="strength">Embedding strength</label><p>Higher strength improves the signal but can increase visible distortion.</p></div>
+          <div class="range-wrap"><output id="strengthValue">24</output><input id="strength" type="range" min="4" max="80" step="2" value="24"></div>
+        </div>
+        <button class="button button--primary button--wide" id="embedButton">Run DCT embedding</button>
+        <div class="busy" id="embedBusy" hidden><span></span> Processing DCT blocks…</div>
+        <div id="embeddingResults" hidden>
+          <div class="metric-grid" id="embeddingMetrics"></div>
+          <div class="compare-grid">
+            <article class="result-card"><div><small>ORIGINAL</small><h4>Cover image</h4></div><div class="canvas-frame"><canvas id="originalCanvas"></canvas></div></article>
+            <article class="result-card"><div><small>EMBEDDED</small><h4>Watermarked image</h4></div><div class="canvas-frame"><canvas id="embeddedCanvas"></canvas></div></article>
+            <article class="result-card"><div><small>VERIFY</small><h4>Clean recovery</h4></div><div class="canvas-frame canvas-frame--mark"><canvas id="cleanRecoveredCanvas"></canvas></div></article>
+          </div>
+          <div class="download-row"><button class="button button--ghost" id="downloadEmbedded">Download watermarked PNG</button></div>
+        </div>
+        <div class="panel__actions"><button class="button button--ghost" data-back="1">Back</button><button class="button button--primary" id="toAttacks" disabled>Continue to attacks</button></div>
+      </div>
+
+      <div class="panel" data-panel="3" hidden>
+        <div class="panel__intro">
+          <div><p class="section-label">Step 03</p><h3>Stress the hidden signal</h3></div>
+          <p>Run one controlled attack or the complete 13-setting suite used in the project experiment.</p>
+        </div>
+        <div class="attack-layout">
+          <div class="attack-controls">
+            <label for="attackType">Attack type</label>
+            <select id="attackType">
+              <option value="jpeg">JPEG compression</option>
+              <option value="gaussian_noise">Gaussian noise</option>
+              <option value="salt_pepper">Salt-and-pepper noise</option>
+              <option value="gaussian_filter">Gaussian low-pass filter</option>
+              <option value="median_filter">Median filter</option>
+              <option value="subsampling">Subsampling</option>
+            </select>
+            <div id="attackParameter"></div>
+            <button class="button button--primary button--wide" id="runAttack">Run selected attack</button>
+            <button class="button button--ghost button--wide" id="runSuite">Run complete suite</button>
+            <div class="busy" id="attackBusy" hidden><span></span><b id="attackBusyText">Running attack…</b></div>
+          </div>
+          <div class="attack-output" id="attackOutput">
+            <div class="empty-state"><div>⌁</div><strong>No attack result yet</strong><p>Choose an attack to inspect the attacked image and recovered watermark.</p></div>
+          </div>
+        </div>
+        <div class="suite-results" id="suiteResults" hidden>
+          <div class="suite-results__head"><div><p class="section-label">Comparison</p><h3>Robustness ranking</h3></div><button class="button button--ghost" id="downloadCsv">Download CSV</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Attack</th><th>Image PSNR</th><th>Watermark PSNR</th><th>BER</th><th>Recovery</th></tr></thead><tbody id="suiteTableBody"></tbody></table></div>
+        </div>
+        <div class="panel__actions"><button class="button button--ghost" data-back="2">Back</button><button class="button button--ghost" id="resetExperiment">Reset experiment</button></div>
+      </div>
+    </section>
+
+    <section class="notes shell">
+      <div><p class="eyebrow">Scope</p><h2>Supported operations</h2></div>
+      <p>This implementation uses block DCT/IDCT, JPEG compression, Gaussian and salt-and-pepper noise, Gaussian and median filtering, subsampling, MSE, PSNR, and BER. Extraction is non-blind and requires the original cover.</p>
+    </section>
+  </main>
+
+  <footer><div class="shell"><span>IZLAB · Browser edition</span><span>Static · private · mobile-ready</span></div></footer>
+  <noscript><div class="noscript">JavaScript is required to run the watermark experiment.</div></noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
