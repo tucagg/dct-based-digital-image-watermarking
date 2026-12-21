@@ -5,6 +5,8 @@ Discrete Cosine Transform (DCT) embedding. It hides a binary watermark inside a
 grayscale image, applies controlled image-processing attacks, extracts the mark,
 and reports objective quality and recovery metrics.
 
+**Live demo:** [Open IZLAB in your browser](https://tucagg.github.io/dct-based-digital-image-watermarking/)
+
 The repository provides two interfaces backed by the same algorithmic model:
 
 - a full Streamlit application for local analysis;
@@ -140,8 +142,6 @@ python -m pip install -r requirements.txt
 ./run.sh
 ```
 
-Open <http://localhost:8501>.
-
 On Windows PowerShell:
 
 ```powershell
@@ -159,8 +159,6 @@ Preview it locally:
 ```bash
 python3 -m http.server 4173 --directory docs
 ```
-
-Open <http://localhost:4173>.
 
 To publish it with GitHub Pages:
 
